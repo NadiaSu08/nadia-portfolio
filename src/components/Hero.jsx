@@ -1,104 +1,136 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Download, FileText, Github, Linkedin, Mail, BookOpen, BrainCircuit, ShieldCheck, GraduationCap, Library, UserCircle } from 'lucide-react';
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Download,
+  Github,
+  Linkedin,
+  Mail,
+  GraduationCap,
+  Library,
+  UserCircle,
+} from 'lucide-react';
 
-export default function Hero({ data }) {
-  
-  const FloatingMetric = ({ icon, label, value, delay, top, left, right, bottom }) => (
-    <motion.div 
-      initial={{ opacity: 0, y: 15 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8, delay: delay }}
-      style={{ 
-        position: 'absolute',
-        top, left, right, bottom,
-        background: 'rgba(255, 255, 255, 0.85)', 
-        backdropFilter: 'blur(10px)',
-        border: '1px solid rgba(229, 231, 235, 0.6)',
-        borderRadius: '16px',
-        padding: '1rem 1.25rem',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '0.85rem',
-        boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.05)',
-        zIndex: 5,
-        pointerEvents: 'none'
-      }}
-      className="mobile-hidden"
-    >
-      <div className="icon-badge" style={{ width: '42px', height: '42px', minWidth: '42px', minHeight: '42px' }}>
-        {icon}
-      </div>
-      <div>
-        <div style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.1 }}>{value}</div>
-        <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 500, marginTop: '2px' }}>{label}</div>
-      </div>
-    </motion.div>
-  );
+export default function Hero({ data, interests, publications }) {
+  const journalCount = publications?.journals?.length || 0;
+  const confCount = publications?.conferences?.length || 0;
+  const totalPubs = journalCount + confCount;
+  const latestPaper = publications?.journals?.find((p) => p.year.includes('Dec 2026')) || publications?.journals?.[0];
+
+  const ledger = [
+    {
+      value: String(totalPubs).padStart(2, '0'),
+      label: 'Published Papers',
+      sub: `${journalCount} Q1 Journals · ${confCount} Conferences`,
+    },
+    {
+      value: '15+',
+      label: 'Platforms Shipped',
+      sub: '10+ National E-Gov Systems',
+    },
+  ];
+
+  const socials = [
+    { label: 'GitHub', href: data.github, icon: <Github size={15} /> },
+    { label: 'LinkedIn', href: data.linkedin, icon: <Linkedin size={15} /> },
+    { label: 'Scholar', href: data.scholar, icon: <GraduationCap size={15} /> },
+    { label: 'ResearchGate', href: data.researchgate, icon: <Library size={15} /> },
+    { label: 'ORCID', href: data.orcid, icon: <UserCircle size={15} /> },
+    { label: 'Email', href: `mailto:${data.email}`, icon: <Mail size={15} />, isEmail: true },
+  ];
 
   return (
-    <section id="hero" className="section container" style={{ minHeight: '85vh', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
-      
-      {/* Background Animated Gradient Blobs */}
-      <motion.div 
-        animate={{ y: [0, -25, 0], x: [0, 15, 0] }}
-        transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
-        style={{ position: 'absolute', top: '10%', left: '10%', width: '35vw', height: '35vw', maxWidth: '350px', maxHeight: '350px', background: 'radial-gradient(circle, rgba(79, 111, 165, 0.07) 0%, transparent 60%)', zIndex: -1, borderRadius: '50%' }} 
-        aria-hidden="true"
-      />
-      <motion.div 
-        animate={{ y: [0, 30, 0], x: [0, -15, 0] }}
-        transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut' }}
-        style={{ position: 'absolute', bottom: '10%', right: '10%', width: '40vw', height: '40vw', maxWidth: '400px', maxHeight: '400px', background: 'radial-gradient(circle, rgba(165, 161, 190, 0.08) 0%, transparent 65%)', zIndex: -1, borderRadius: '50%' }} 
-        aria-hidden="true"
-      />
+    <section id="hero" className="hero">
+      <div className="container">
+        <div className="hero-grid">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div className="eyebrow">{data.roleTag}</div>
+            <h1 className="hero-name">{data.name}</h1>
+            <p className="hero-subtitle">{data.title}</p>
+            <p className="hero-bio">{data.about}</p>
 
-      {/* Floating Metrics (Desktop only) */}
-      <FloatingMetric delay={0.2} top="15%" left="5%" icon={<BookOpen size={20} />} value="6+" label="Publications" />
-      <FloatingMetric delay={0.4} top="25%" right="5%" icon={<BrainCircuit size={20} />} value="XAI & HCI" label="Research Focus" />
-      <FloatingMetric delay={0.6} bottom="20%" left="8%" icon={<ShieldCheck size={20} />} value="NST Fellow" label="National Grant Awarded" />
+            <div className="hero-actions">
+              <a
+                href={`${import.meta.env.BASE_URL}assets/Nadia_Sultana_CV.pdf`}
+                download="Nadia_Sultana_CV.pdf"
+                className="btn btn-primary"
+              >
+                <Download size={17} />
+                Download CV
+              </a>
+              <a href="#publications" className="hero-text-link">
+                Explore publications
+                <ArrowDownRight size={17} />
+              </a>
+            </div>
 
-      {/* Center Content */}
-      <motion.div 
-        initial={{ opacity: 0, y: 25 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7 }}
-        style={{ textAlign: 'center', maxWidth: '850px', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}
-      >
-        <div style={{ display: 'inline-block', padding: '0.4rem 1.15rem', background: 'rgba(79, 111, 165, 0.08)', color: 'var(--accent-color)', borderRadius: '20px', fontSize: 'clamp(0.8rem, 2vw, 0.9rem)', fontWeight: 600, marginBottom: 'clamp(1.5rem, 3vw, 2.25rem)', letterSpacing: '0.04em' }}>
-          RESEARCH-DRIVEN UX ENGINEER
+            <div className="hero-socials" aria-label="Academic and social links">
+              {socials.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target={s.isEmail ? undefined : '_blank'}
+                  rel={s.isEmail ? undefined : 'noopener noreferrer'}
+                  className="hero-social-link"
+                >
+                  {s.icon}
+                  <span>{s.label}</span>
+                </a>
+              ))}
+            </div>
+          </motion.div>
+
+          <motion.aside
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            aria-label="Academic and career highlights"
+          >
+            <div className="hero-ledger">
+              {ledger.map((item) => (
+                <div className="hero-ledger-row" key={item.label}>
+                  <div className="hero-ledger-value tabular">{item.value}</div>
+                  <div className="hero-ledger-meta">
+                    <div className="hero-ledger-label">{item.label}</div>
+                    <div className="hero-ledger-sub">{item.sub}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {latestPaper && (
+              <a href="#publications" className="hero-featured-link">
+                <span>
+                  <strong style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '0.68rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--highlight)', marginBottom: '0.2rem' }}>
+                    Latest Q1 Publication · {latestPaper.year}
+                  </strong>
+                  {latestPaper.title}
+                </span>
+                <ArrowUpRight size={18} style={{ flexShrink: 0, marginTop: '0.2rem' }} />
+              </a>
+            )}
+          </motion.aside>
         </div>
-        
-        <h1 style={{ fontSize: 'clamp(2.3rem, 7vw, 4.25rem)', fontWeight: 700, marginBottom: '1rem', color: 'var(--text-primary)', lineHeight: 1.15, letterSpacing: '-0.025em', wordBreak: 'break-word' }}>
-          {data.name}
-        </h1>
-        
-        <h2 style={{ fontSize: 'clamp(1.1rem, 3.2vw, 1.65rem)', fontWeight: 400, color: 'var(--text-secondary)', marginBottom: 'clamp(1.25rem, 2.5vw, 1.75rem)', lineHeight: 1.35 }}>
-          {data.title}
-        </h2>
-        
-        <p style={{ fontSize: 'clamp(0.95rem, 2.2vw, 1.15rem)', color: 'var(--text-secondary)', maxWidth: '650px', marginBottom: 'clamp(2rem, 4vw, 3rem)', lineHeight: 1.65 }}>
-          {data.mission} Bridging <strong style={{ color: 'var(--text-primary)', fontWeight: 600 }}>UX engineering excellence</strong> with <strong style={{ color: 'var(--text-primary)', fontWeight: 600 }}>academic depth.</strong>
-        </p>
-        
-        <div className="hero-buttons flex justify-center" style={{ gap: '1rem', flexWrap: 'wrap', marginBottom: 'clamp(2rem, 4vw, 3rem)' }}>
-          <a href={`${import.meta.env.BASE_URL}assets/Nadia_Sultana_CV.pdf`} download="Nadia_Sultana_CV.pdf" className="btn btn-primary" aria-label="Download CV">
-            <Download size={18} /> Download CV
-          </a>
-          <a href="#publications" className="btn btn-outline" style={{ background: 'var(--bg-color)' }} aria-label="View Academic Publications">
-            <FileText size={18} /> Research Work
-          </a>
-        </div>
-        
-        <div className="flex justify-center" style={{ gap: 'clamp(0.85rem, 3.5vw, 1.75rem)', flexWrap: 'wrap', color: 'var(--text-secondary)' }}>
-          <a href={data.github} target="_blank" rel="noopener noreferrer" className="nav-link" aria-label="GitHub Profile" title="GitHub" style={{ padding: '0.35rem' }}><Github size={22} /></a>
-          <a href={data.linkedin} target="_blank" rel="noopener noreferrer" className="nav-link" aria-label="LinkedIn Profile" title="LinkedIn" style={{ padding: '0.35rem' }}><Linkedin size={22} /></a>
-          <a href={`mailto:${data.email}`} className="nav-link" aria-label="Email" title="Email" style={{ padding: '0.35rem' }}><Mail size={22} /></a>
-          <a href="https://scholar.google.com/citations?hl=en&user=T76v8o4AAAAJ" target="_blank" rel="noopener noreferrer" className="nav-link" aria-label="Google Scholar" title="Google Scholar" style={{ padding: '0.35rem' }}><GraduationCap size={22} /></a>
-          <a href="https://www.researchgate.net/profile/Nadia-Sultana-14?ev=hdr_xprf" target="_blank" rel="noopener noreferrer" className="nav-link" aria-label="ResearchGate" title="ResearchGate" style={{ padding: '0.35rem' }}><Library size={22} /></a>
-          <a href="https://orcid.org/0009-0003-3054-9432" target="_blank" rel="noopener noreferrer" className="nav-link" aria-label="ORCID" title="ORCID" style={{ padding: '0.35rem' }}><UserCircle size={22} /></a>
-        </div>
-      </motion.div>
+
+        {interests && interests.length > 0 && (
+          <div className="interests-strip" aria-label="Research interests">
+            <span className="interests-label">Research Interests</span>
+            <ul className="interests-list">
+              {interests.map((item, idx) => (
+                <li className="interests-item" key={item}>
+                  <span>{item}</span>
+                  {idx < interests.length - 1 && <span className="interests-dot" aria-hidden="true" />}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

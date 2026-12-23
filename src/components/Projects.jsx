@@ -1,84 +1,101 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { FolderGit2, ExternalLink, Lightbulb, CodeSquare } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 export default function Projects({ data }) {
-  
-  const ProjectCard = ({ project, index }) => (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ delay: index * 0.1 }}
-      className="card flex flex-col"
-      style={{ height: '100%' }}
-    >
-      <div className="flex justify-between items-center" style={{ marginBottom: '1.25rem' }}>
-        <div className="icon-badge" style={{ width: '42px', height: '42px', minWidth: '42px', minHeight: '42px' }}>
-          <FolderGit2 size={22} />
-        </div>
-        
-        {project.link && project.link !== '#' && (
-           <a 
-             href={project.link} 
-             target="_blank" 
-             rel="noopener noreferrer" 
-             className="tag-badge"
-             style={{ 
-               fontWeight: 600, 
-               color: 'var(--accent-color)',
-               textDecoration: 'none',
-               transition: 'all 0.2s ease',
-               cursor: 'pointer'
-             }} 
-             aria-label={`View repository for ${project.title}`}
-           >
-             <span>{project.link.includes('github') ? 'GitHub' : 'Project Link'}</span>
-             <ExternalLink size={13} />
-           </a>
-        )}
-      </div>
-      <h3 style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.75rem', lineHeight: 1.35 }}>
-        {project.title}
-      </h3>
-      <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', lineHeight: 1.6, flex: 1 }}>
-        {project.description}
-      </p>
-    </motion.div>
-  );
+  const [filter, setFilter] = useState('all');
+
+  const allProjects = useMemo(() => {
+    const research = data?.research || [];
+    const engineering = data?.engineering || [];
+    return [...research, ...engineering];
+  }, [data]);
+
+  const visible = useMemo(() => {
+    if (filter === 'research') return data?.research || [];
+    if (filter === 'engineering') return data?.engineering || [];
+    return allProjects;
+  }, [allProjects, data, filter]);
+
+  const tabs = [
+    { id: 'all', label: 'All Work', count: allProjects.length },
+    { id: 'research', label: 'Research & ML', count: data?.research?.length || 0 },
+    { id: 'engineering', label: 'UX & Systems', count: data?.engineering?.length || 0 },
+  ];
 
   return (
-    <section id="projects" className="section container">
-      <motion.div 
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-      >
-        <h2 className="section-title">Selected Projects</h2>
-        
-        <div style={{ marginTop: 'clamp(1.75rem, 4vw, 3rem)' }}>
-          <h3 style={{ fontSize: 'clamp(1.2rem, 3vw, 1.4rem)', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-            <Lightbulb size={22} color="var(--accent-color)" /> Research-Driven Implementations
-          </h3>
-          <div className="grid grid-cols-3">
-            {data.research.map((project, idx) => (
-              <ProjectCard key={idx} project={project} index={idx} />
+    <section id="projects" className="band band-alt">
+      <div className="container">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.55 }}
+        >
+          <div className="section-header">
+            <div>
+              <span className="eyebrow">Applied Work</span>
+              <h2 className="section-header-title">
+                Selected <em>Projects</em>
+              </h2>
+            </div>
+            <p className="section-header-note">
+              Implementations spanning interpretable ML, clinical risk modeling, accessible design systems, and full-stack architecture.
+            </p>
+          </div>
+
+          <div className="filter-bar" role="tablist" aria-label="Filter projects">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                role="tab"
+                type="button"
+                aria-selected={filter === tab.id}
+                className={`filter-tab ${filter === tab.id ? 'is-active' : ''}`}
+                onClick={() => setFilter(tab.id)}
+              >
+                <span>{tab.label}</span>
+                <span className="filter-count tabular">{tab.count}</span>
+              </button>
             ))}
           </div>
-        </div>
 
-        <div style={{ marginTop: 'clamp(2.5rem, 5vw, 4.5rem)' }}>
-          <h3 style={{ fontSize: 'clamp(1.2rem, 3vw, 1.4rem)', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-            <CodeSquare size={22} color="var(--accent-color)" /> UX & Architecture Engineering
-          </h3>
-          <div className="grid grid-cols-3">
-            {data.engineering.map((project, idx) => (
-              <ProjectCard key={idx} project={project} index={idx} />
-            ))}
+          <div className="projects-grid">
+            {visible.map((project, idx) => {
+              const hasLink = project.link && project.link !== '#';
+              return (
+                <article className="project-item" key={project.title}>
+                  <div className="project-meta-top">
+                    <span className="project-num tabular">{String(idx + 1).padStart(2, '0')}</span>
+                    <span className="project-cat">{project.category}</span>
+                  </div>
+
+                  <h3 className="project-title">{project.title}</h3>
+                  <p className="project-desc">{project.description}</p>
+
+                  <div className="project-footer">
+                    <span className="project-stack">{project.stack}</span>
+                    {hasLink ? (
+                      <a
+                        href={project.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="project-link"
+                        aria-label={`View ${project.title} on GitHub`}
+                      >
+                        <span>{project.link.includes('github') ? 'GitHub' : 'View'}</span>
+                        <ArrowUpRight size={15} />
+                      </a>
+                    ) : (
+                      <span className="project-internal">Institutional Work</span>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
           </div>
-        </div>
-
-      </motion.div>
+        </motion.div>
+      </div>
     </section>
   );
 }

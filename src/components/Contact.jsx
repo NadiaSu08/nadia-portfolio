@@ -1,46 +1,99 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, Linkedin, Github, GraduationCap, Library, UserCircle } from 'lucide-react';
+import { Mail, Download, Copy, Check, ArrowUpRight } from 'lucide-react';
 
 export default function Contact({ personal }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(personal.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
+
   const links = [
-    { label: 'Email', value: personal.email, url: `mailto:${personal.email}`, icon: <Mail size={18} /> },
-    { label: 'LinkedIn', value: 'sultana-nadia', url: personal.linkedin, icon: <Linkedin size={18} /> },
-    { label: 'GitHub', value: 'NadiaSu08', url: personal.github, icon: <Github size={18} /> },
-    { label: 'Google Scholar', value: 'Nadia Sultana', url: 'https://scholar.google.com/citations?hl=en&user=T76v8o4AAAAJ', icon: <GraduationCap size={18} /> },
-    { label: 'ResearchGate', value: 'Nadia-Sultana-14', url: 'https://www.researchgate.net/profile/Nadia-Sultana-14?ev=hdr_xprf', icon: <Library size={18} /> },
-    { label: 'ORCID', value: '0009-0003-3054-9432', url: 'https://orcid.org/0009-0003-3054-9432', icon: <UserCircle size={18} /> }
-  ];
+    { label: 'GitHub', url: personal.github },
+    { label: 'LinkedIn', url: personal.linkedin },
+    { label: 'Google Scholar', url: personal.scholar },
+    { label: 'ResearchGate', url: personal.researchgate },
+    { label: 'ORCID', url: personal.orcid },
+  ].filter((l) => Boolean(l.url));
 
   return (
-    <section id="contact" className="section container">
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        style={{ maxWidth: '700px', margin: '0 auto', textAlign: 'center' }}
-      >
-        <h2 className="section-title">Get In Touch</h2>
-        <p style={{ fontSize: 'clamp(0.95rem, 2vw, 1.1rem)', color: 'var(--text-secondary)', marginTop: '1rem', marginBottom: 'clamp(2rem, 4vw, 3rem)', lineHeight: 1.65 }}>
-          I am currently open to industry roles in UX Engineering and AI Research, as well as exploring PhD opportunities in Explainable AI and Human-Computer Interaction. 
-          Please feel free to reach out for professional collaborations, research inquiries, or academic opportunities.
-        </p>
+    <footer id="contact" className="band band-dark" role="contentinfo">
+      <div className="container">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.6 }}
+        >
+          <span className="eyebrow eyebrow-dark">Get In Touch</span>
+          <h2 className="contact-heading">
+            Open to <em>PhD opportunities</em>, research collaborations &amp; UX engineering roles.
+          </h2>
+          <p className="contact-sub">
+            Whether you want to discuss explainable healthcare AI, human-centered system design, or an academic collaboration, feel free to reach out directly.
+          </p>
 
-        <div className="flex flex-wrap justify-center" style={{ gap: '0.75rem', width: '100%' }}>
-          {links.map((link, idx) => (
-            <a 
-              key={idx} 
-              href={link.url} 
-              target={link.label !== 'Email' ? '_blank' : undefined} 
-              rel={link.label !== 'Email' ? 'noopener noreferrer' : undefined}
-              className="contact-pill"
-            >
-              <span style={{ color: 'var(--accent-color)' }}>{link.icon}</span>
-              <span>{link.label}</span>
+          <div className="contact-actions">
+            <a href={`mailto:${personal.email}`} className="btn btn-light">
+              <Mail size={17} />
+              <span>{personal.email}</span>
             </a>
-          ))}
-        </div>
-      </motion.div>
-    </section>
+
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              className="btn btn-ghost-dark"
+              aria-label="Copy email address"
+            >
+              {copied ? (
+                <>
+                  <Check size={16} />
+                  <span>Email Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy size={16} />
+                  <span>Copy Email</span>
+                </>
+              )}
+            </button>
+
+            <a
+              href={`${import.meta.env.BASE_URL}assets/Nadia_Sultana_CV.pdf`}
+              download="Nadia_Sultana_CV.pdf"
+              className="btn btn-ghost-dark"
+            >
+              <Download size={16} />
+              <span>Download CV</span>
+            </a>
+          </div>
+
+          <div className="footer-bottom">
+            <div className="footer-links" aria-label="External academic and professional profiles">
+              {links.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-link"
+                >
+                  <span>{link.label}</span>
+                  <ArrowUpRight size={14} />
+                </a>
+              ))}
+            </div>
+            <p className="footer-credit">© {new Date().getFullYear()} {personal.name}</p>
+          </div>
+        </motion.div>
+      </div>
+    </footer>
   );
 }

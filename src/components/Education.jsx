@@ -1,51 +1,53 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { GraduationCap } from 'lucide-react';
 
 export default function Education({ data }) {
   return (
-    <section id="education" className="section container">
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-      >
-        <h2 className="section-title">Education</h2>
-        
-        <div className="grid grid-cols-2" style={{ gap: 'clamp(1.25rem, 3vw, 2rem)', marginTop: 'clamp(1.75rem, 4vw, 3rem)' }}>
-          {data.map((edu, idx) => (
-            <div key={idx} className="card flex flex-col" style={{ height: '100%' }}>
-              <div className="flex items-start" style={{ gap: '1rem', marginBottom: '1.25rem' }}>
-                <div className="icon-badge">
-                  <GraduationCap size={24} />
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <h3 style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
-                    {edu.degree}
-                  </h3>
-                  <p style={{ fontSize: '0.98rem', color: 'var(--text-secondary)', fontWeight: 500 }}>
-                    {edu.institution}
-                  </p>
-                  <p style={{ fontSize: '0.88rem', color: 'var(--accent-color)', fontWeight: 500, marginTop: '0.2rem' }}>
-                    {edu.period}
-                  </p>
-                </div>
-              </div>
-              
-              <div className="flex flex-wrap items-center" style={{ gap: '0.6rem', marginTop: 'auto', paddingTop: '1.25rem', borderTop: '1px solid var(--border-color)' }}>
-                <span className="tag-badge" style={{ fontWeight: 600, color: 'var(--text-primary)', backgroundColor: 'var(--section-bg)' }}>
-                  CGPA: {edu.gpa}
-                </span>
-                {edu.honors && (
-                  <span className="tag-badge" style={{ fontWeight: 600, color: 'var(--accent-color)' }}>
-                    ★ {edu.honors}
-                  </span>
-                )}
-              </div>
+    <section id="education" className="band band-ruled">
+      <div className="container">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.55 }}
+        >
+          <div className="section-header">
+            <div>
+              <span className="eyebrow">Academic Record</span>
+              <h2 className="section-header-title">
+                <em>Education</em>
+              </h2>
             </div>
-          ))}
-        </div>
-      </motion.div>
+            <p className="section-header-note">
+              Graduate and undergraduate degrees in Information and Communication Technology from Jahangirnagar University.
+            </p>
+          </div>
+
+          <div className="transcript-list">
+            {data.map((edu) => (
+              <div className="transcript-row" key={edu.degree}>
+                <div className="transcript-period tabular">{edu.period}</div>
+
+                <div>
+                  <h3 className="transcript-degree">{edu.degree}</h3>
+                  <p className="transcript-inst">{edu.institution}</p>
+                  {(edu.note || edu.honors) && (
+                    <p className="transcript-note">{edu.note || edu.honors}</p>
+                  )}
+                </div>
+
+                <div className="transcript-gpa">
+                  <div>
+                    <span className="transcript-gpa-val tabular">{edu.gpa}</span>
+                    {edu.scale && <span className="transcript-gpa-scale tabular">/{edu.scale}</span>}
+                  </div>
+                  <div className="transcript-gpa-lbl">CGPA</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </motion.div>
+      </div>
     </section>
   );
 }

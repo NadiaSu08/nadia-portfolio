@@ -1,70 +1,46 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Code2, BrainCircuit, Sparkles, Layout, Terminal } from 'lucide-react';
 
 export default function Skills({ data }) {
-  const categories = [
-    { title: "Programming", icon: <Code2 size={20} />, skills: data.programming || [] },
-    { title: "Machine Learning & AI", icon: <BrainCircuit size={20} />, skills: data.machineLearning || [] },
-    { title: "Explainable AI (XAI)", icon: <Sparkles size={20} />, skills: data.explainableAI || [] },
-    { title: "Web & HCI", icon: <Layout size={20} />, skills: data.webHci || [] },
-    { title: "Research Tools & Platforms", icon: <Terminal size={20} />, skills: data.researchTools || [] }
-  ];
+  if (!data || data.length === 0) return null;
 
   return (
-    <section id="skills" className="section container">
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-      >
-        <h2 className="section-title">Technical Skills</h2>
-        
-        <div className="grid grid-cols-3" style={{ gap: 'clamp(1rem, 3vw, 1.75rem)', marginTop: 'clamp(1.75rem, 4vw, 3rem)' }}>
-          {categories.map((cat, idx) => (
-            <div 
-              key={idx} 
-              className="card flex flex-col"
-              style={{ 
-                height: '100%',
-                padding: 'clamp(1.25rem, 3.5vw, 1.75rem)',
-                ...(idx >= 3 ? { gridColumn: 'span 1' } : {})
-              }}
-            >
-              <div className="flex items-center" style={{ gap: '0.75rem', marginBottom: '1.25rem' }}>
-                <div 
-                  className="icon-badge" 
-                  style={{ width: '40px', height: '40px', minWidth: '40px', minHeight: '40px' }}
-                >
-                  {cat.icon}
-                </div>
-                <h3 style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                  {cat.title}
-                </h3>
-              </div>
-
-              <div className="flex flex-wrap" style={{ gap: '0.5rem', marginTop: 'auto' }}>
-                {cat.skills.map((skill, sIdx) => (
-                  <span 
-                    key={sIdx} 
-                    className="tag-badge"
-                    style={{ 
-                      fontSize: '0.85rem',
-                      padding: '0.35rem 0.75rem',
-                      backgroundColor: 'rgba(79, 111, 165, 0.05)',
-                      color: 'var(--text-primary)',
-                      border: '1px solid var(--border-color)',
-                      fontWeight: 500
-                    }}
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
+    <section id="skills" className="band band-ruled">
+      <div className="container">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.55 }}
+        >
+          <div className="section-header">
+            <div>
+              <span className="eyebrow">Capabilities</span>
+              <h2 className="section-header-title">
+                Technical <em>Skills</em>
+              </h2>
             </div>
-          ))}
-        </div>
-      </motion.div>
+            <p className="section-header-note">
+              Methods, frameworks, explainability toolkits, and accessibility-focused engineering technologies.
+            </p>
+          </div>
+
+          <div className="skills-matrix">
+            {data.map((group) => (
+              <div className="skill-row" key={group.category}>
+                <h3 className="skill-category">{group.category}</h3>
+                <ul className="skill-items" aria-label={group.category}>
+                  {group.items.map((item) => (
+                    <li className="skill-chip" key={item}>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </motion.div>
+      </div>
     </section>
   );
 }

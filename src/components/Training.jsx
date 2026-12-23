@@ -1,55 +1,73 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { BadgeCheck } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 
 export default function Training({ data }) {
+  const [showAdditional, setShowAdditional] = useState(false);
   if (!data || data.length === 0) return null;
 
+  const coreItems = data.filter((item) => item.core !== false);
+  const extraItems = data.filter((item) => item.core === false);
+  const visibleItems = showAdditional ? [...coreItems, ...extraItems] : coreItems;
+
   return (
-    <section id="training" className="section container">
-      <motion.div 
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-      >
-        <h2 className="section-title">Training & Certifications</h2>
-        
-        <div className="grid grid-cols-3" style={{ marginTop: 'clamp(1.75rem, 4vw, 3rem)' }}>
-          {data.map((item, idx) => (
-            <div key={idx} className="card flex flex-col" style={{ height: '100%' }}>
-              <div className="flex items-start" style={{ gap: '1rem', marginBottom: '1.25rem' }}>
-                <div className="icon-badge">
-                  <BadgeCheck size={24} />
+    <section id="training" className="band band-ruled">
+      <div className="container">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.55 }}
+        >
+          <div className="section-header">
+            <div>
+              <span className="eyebrow">Professional Development</span>
+              <h2 className="section-header-title">
+                Training &amp; <em>Certification</em>
+              </h2>
+            </div>
+            <p className="section-header-note">
+              Intensive institutional programs under JICA, BCC, BASIS, and ICT Division covering architecture, agile delivery, and QA.
+            </p>
+          </div>
+
+          <div className="training-list">
+            {visibleItems.map((item) => (
+              <div className="training-row" key={item.title}>
+                <div>
+                  <div className="training-period tabular">{item.period}</div>
+                  <div className="training-org">{item.organization}</div>
                 </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <h3 style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.35rem', lineHeight: 1.35 }}>
-                    {item.title}
-                  </h3>
-                  <div className="flex flex-wrap items-center" style={{ gap: '0.4rem', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-                    <span style={{ fontWeight: 500 }}>{item.organization}</span>
-                    <span>•</span>
-                    <span style={{ color: 'var(--accent-color)', fontWeight: 500 }}>{item.period}</span>
-                  </div>
+                <div>
+                  <h3 className="training-title">{item.title}</h3>
+                  <p className="training-desc">{item.description}</p>
                 </div>
               </div>
-              
-              <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', marginBottom: '1.5rem', flex: 1, lineHeight: 1.6 }}>
-                {item.description}
-              </p>
-              
-              {item.tags && item.tags.length > 0 && (
-                <div className="flex flex-wrap items-center" style={{ gap: '0.45rem', borderTop: '1px solid var(--border-color)', paddingTop: '1rem', marginTop: 'auto' }}>
-                  {item.tags.map(tag => (
-                    <span key={tag} className="tag-badge">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
+            ))}
+          </div>
+
+          {extraItems.length > 0 && (
+            <button
+              type="button"
+              className="toggle-more-btn"
+              onClick={() => setShowAdditional((prev) => !prev)}
+              aria-expanded={showAdditional}
+            >
+              {showAdditional ? (
+                <>
+                  <span>Hide additional online courses</span>
+                  <ChevronUp size={16} />
+                </>
+              ) : (
+                <>
+                  <span>Show {extraItems.length} additional online courses</span>
+                  <ChevronDown size={16} />
+                </>
               )}
-            </div>
-          ))}
-        </div>
-      </motion.div>
+            </button>
+          )}
+        </motion.div>
+      </div>
     </section>
   );
 }
